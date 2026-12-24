@@ -49,6 +49,15 @@ Use only appropriate commands for the target operating system and project config
 - `npm outdated` — inspect available dependency updates.
 - `npx tsc --noEmit` — verify TypeScript types without emitting output.
 
+Available prompt commands:
+
+- `git-init` — verify Git and configure ignore rules.
+- `create-project` — scaffold the TypeScript project in the current workspace root.
+- `create-build` — create npm, TypeScript, Vitest, and launcher automation.
+- `create-actions` — create Node.js CI automation and GitHub Actions workflow.
+- `check` — perform final read-only verification and print `CHECK PASSED` or `CHECK FAILED`.
+- `init` — execute the commands sequentially and stop at the first failure.
+
 ## 5. Execution Workflow
 
 1. Inspect the project structure, existing scripts, TypeScript configuration, tests, and CI files.
