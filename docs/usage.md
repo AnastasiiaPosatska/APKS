@@ -5,40 +5,125 @@
 - Встановлений Visual Studio Code.
 - Увімкнений GitHub Copilot з підтримкою кастомних агентів.
 - Відкритий каталог лабораторної роботи як поточний проєкт.
-- Створений файл `.github/agents/build-engineer.agent.md`.
+- Створено `.github/agents/build-engineer.agent.md`, skills та prompts у папці `.github`.
+- Встановлено Node.js і npm.
 
-## Запуск агента
+## Запуск агента через VS Code
 
-1. Відкрийте папку `lab1-typescript` у VS Code.
+1. Відкрийте папку проєкту `lab1-typescript` у VS Code.
 2. Відкрийте GitHub Copilot Chat.
-3. У меню вибору агента оберіть `build-engineer`.
-4. Введіть постановку задачі українською або англійською мовою.
-5. Перевірте запропоновані зміни до їх застосування.
-6. Запустіть перевірки вручну або за запитом агента.
+3. Оберіть агента `build-engineer` у меню агентів.
+4. Виконайте послідовні запити у чаті:
 
-## Приклади запитів
+```text
+git-init
+create-project
+create-build
+create-actions
+check
+```
 
-- `init`
-- `create-project`
-- `create-build`
-- `create-actions`
-- `check`
-- `git-init`
+Або запустіть повний orchestration prompt:
 
-Команди потрібно використовувати як опис етапу. Агент не має автоматично виконувати небезпечні дії.
+```text
+Execute #prompt:init.prompt.md
+```
 
-## Типові перевірки
+Повний orchestrator послідовно виконує linked prompts `git-init`, `create-project`, `create-build`, `create-actions` і `check`. На будь-якій помилці він зупиняється.
 
-Після налаштування проєкту виконуються команди:
+## Запуск окремих prompt-команд
 
-```bash
-npm install
+Файли команд розташовано в `.github/prompts/`:
+
+- `git-init.prompt.md` — перевіряє Git і `.gitignore`;
+- `create-project.prompt.md` — перевіряє або створює TypeScript scaffold;
+- `create-build.prompt.md` — налаштовує build і Vitest;
+- `create-actions.prompt.md` — налаштовує CI workflow і `scripts/ci.mjs`;
+- `check.prompt.md` — виконує фінальну перевірку;
+- `init.prompt.md` — запускає всі етапи як orchestrator.
+
+## Команди терміналу
+
+Підготовка залежностей із lockfile:
+
+```powershell
+npm ci
+```
+
+Складання TypeScript і створення launchers:
+
+```powershell
 npm run build
+```
+
+Запуск програми через npm:
+
+```powershell
+npm start
+```
+
+Прямий запуск зібраної програми:
+
+```powershell
+node .\build\hello.js
+```
+
+Запуск Vitest:
+
+```powershell
 npm test
 ```
 
-Назви scripts можуть змінюватися відповідно до погодженої конфігурації проєкту.
+Або безпосередньо:
+
+```powershell
+npx vitest run
+```
+
+Повна локальна перевірка build і тестів:
+
+```powershell
+npm run check
+```
+
+Повна CI-перевірка з lockfile install, build і test:
+
+```powershell
+npm run ci
+```
+
+Прямий запуск Node.js CI automation:
+
+```powershell
+node scripts\ci.mjs
+```
+
+Запуск Windows launcher поза директорією проєкту:
+
+```powershell
+& 'C:\Users\ThinkPad\Desktop\АПКС\лаб1\build\hello.cmd'
+```
+
+Реальний очікуваний результат запуску програми:
+
+```text
+Hello World
+```
+
+## Перевірка Git
+
+```powershell
+git status --short --branch
+git status --porcelain
+git check-ignore -v build/ node_modules/
+```
+
+`build/` і `node_modules/` мають бути ігнорованими через `.gitignore`.
+
+## GitHub Actions
+
+Workflow `.github/workflows/ci.yml` запускається для push у `develop`, `master`, `feature/**` та pull request до `develop` і `master`. Він перевіряє проєкт на `ubuntu-latest`, `windows-latest` та `macos-latest`, а потім завантажує `build/` як artifact.
 
 ## Обмеження
 
-Агент не видаляє файли, не змінює Git-історію, не виконує force push, не створює автоматичні коміти та не публікує зміни до віддаленого репозиторію.
+Агент не видаляє файли поза нормальним build workflow, не змінює Git-історію, не виконує commit, push, force push, reset або clean і не публікує секрети.
